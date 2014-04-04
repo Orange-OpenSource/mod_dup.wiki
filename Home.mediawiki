@@ -27,5 +27,5 @@ mod_rewrite with [P] would do that but only matching your URL or Query String, h
 
 = Configurations =
 How to use mod_dup
-[mod_dup_exploit]
+[[mod_dup_exploit]]
 How to use mod_compare  
