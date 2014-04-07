@@ -34,7 +34,7 @@ mod_compare allows to compare the response header and body of HTTP Requests betw
 
 In order to work fine, the input request must contain the following header:
 
-**Duplication Type: Response**
+'''Duplication Type: Response'''
 
 and must respect the "dup format":
 
