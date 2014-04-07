@@ -38,15 +38,16 @@ In order to work fine, the input request must contain the following header:
 
 and must respect the "dup format":
 
-URL -> the URL of orifinal request
+'''URL''' -> the URL of orifinal request
 
-BODY -> XXXXXXXX{request_body}XXXXXXXX{response_header}XXXXXXXX{response_body}
+'''BODY''' -> XXXXXXXX{request_body}XXXXXXXX{response_header}XXXXXXXX{response_body}
 
 
 The first 8 characters indicate the size of the request body. Then the request body, 8 characters for the size of the response header, the response header, 8 characters for the size of the response body and the response body.
+
 Following an example of an HTTP request:
-URL 'http://localhost:8080/service_name?REQUEST=getPage' 
-BODY '00000011RequestBody00000062UNIQUE_ID: 1784603073\nContent-Type: text/xml; charset=UTF-8\n00000011PageContent'
+'''URL''' 'http://localhost:8080/service_name?REQUEST=getPage' 
+'''BODY''' '00000011RequestBody00000062UNIQUE_ID: 1784603073\nContent-Type: text/xml; charset=UTF-8\n00000011PageContent'
 
 The following operations are possible:
 
