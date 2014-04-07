@@ -1,4 +1,4 @@
-Welcome to the mod_dup wiki!
+Welcome to the mod_dup and mod_comapre wiki!
 
 =mod_dup=
 mod_dup allows to match HTTP Request URL,Query String, Headers and Body using regular expressions, and performs certain operations on these matched requests.
