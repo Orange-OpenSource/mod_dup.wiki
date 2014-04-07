@@ -51,7 +51,9 @@ Following an example of an HTTP request:
 
 '''BODY''' '00000011RequestBody00000062UNIQUE_ID: 1784603073\nContent-Type: text/xml; charset=UTF-8\n00000011PageContent'
 
-The following operations are possible:
+Two modes are possible:
+* Response Comparison
+* No Comparison
 
 == Response Comparison ==
 Use this mode to perform the response comparison of  two different servers.
