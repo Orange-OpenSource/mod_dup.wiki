@@ -46,6 +46,10 @@ You want to send client requests which match a set of criteria to another server
 
 mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY of the request.
 
+Beware: If you do not set the [P] option for mod_rewrite, mod_migrate WILL NOT transfer the HTTP Data (but it should transfer the HTTP Header) of the request.
+Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabled for this to work.
+
+
 == Configurations ==
 To configure the request duplication module see: [[mod_migrate_exploit]]
 
