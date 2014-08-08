@@ -42,9 +42,9 @@ Use this mode to transparently transfer the request from one server to another f
 To do that, install mod_migrate on the old WebService to migrate requests from the old WebService to the new one.
 
 == Proxy Requests ==
-You want to send client requests which match a set of criteria to another server, but what you want to match is present in the BODY (HTTP Header and Data) of the request.
+Consider you want to send client requests which match a set of criteria to another server, but what you want to match is present in the BODY of the request.
 
-mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY of the request.
+mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY (both the HTTP header and the data section) of the request.
 
 Beware: If you do not set the [P] option for mod_rewrite, mod_migrate WILL NOT transfer the HTTP Data (but it should transfer the HTTP Header) of the request.
 Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabled for this to work.
