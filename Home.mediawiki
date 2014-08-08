@@ -51,7 +51,7 @@ Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabl
 
 
 == Configurations ==
-To configure the request duplication module see: [[mod_migrate_exploit]]
+To configure the request migrate module see: [[mod_migrate_exploit]]
 
 
 =mod_compare=
