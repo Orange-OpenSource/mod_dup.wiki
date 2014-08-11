@@ -8,7 +8,7 @@ The following operations are possible, per filter and location
 == Duplicate Requests ==
 Use this mode to transparently perform the request on two different servers for different possible purposes:
 * Mirroring
-* Database migration/upgrade with no downtime
+* Database migration (with mod_migrate) or upgrade with no downtime
 ** Setup a new database with a new WebService that calls it
 ** Install mod_dup on the old WebService to Duplicate requests from the old WebService to the new, so that inserts are performed on both DBs
 ** Perform a backup up the old DB and a restore on the new DB, restoring only what is not newer on the new DB than the backup
