@@ -17,7 +17,7 @@ Use this mode to transparently perform the request on two different servers for 
 Use this mode to pre-validate an N+1 code version
 * Setup your new WebService code on a new server
 * Install mod_compare on the new Server
-* Install mod_dup on the old server
+* Install mod_dup (and mod_migrate) on the old server
 * mod_compare will tell you which requests yielded a different result on N and N+1 servers
 
 == Proxy Requests ==
