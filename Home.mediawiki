@@ -23,7 +23,7 @@ Use this mode to pre-validate an N+1 code version
 == Proxy Requests ==
 You want to send clients matching a set of criteria to another server, but what you match is to be found in the BODY of the request.
 
-mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_dup will also match the BODY of the request (see [[#mod_migrate|mod_migrate]]).
+mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_dup will also match the BODY of the request (see [[wiki#mod_migrate|mod_migrate]]).
 
 == Configurations ==
 To configure the request duplication module see: [[mod_dup_exploit]]
