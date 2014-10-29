@@ -19,3 +19,5 @@ Explications:
 * [6] We analyse the request header and body with all the declared MigrateEnv directives
 * [8] The request is not migrated. The handler is now called by Apache Orchestrer
 * [9] calls to **ap_get_client_block** triggers the execution of the input filters. Please note that if the handler calls these read functions before the write funtions (or never calls them), **the output filters can be called before the input filters**
+* [11] inputFilterBody2Brigade serves the body read by the translate_name hook **translateHook**
+* [15] At some point the handler performs write calls (ap_rputs, ..) to create the response. These calls will trigger the output filter stack to send the answer to the client
