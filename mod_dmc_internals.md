@@ -12,3 +12,6 @@ This is what happens when a request is:
 Click here to view the image in large size : [[https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_not_migrated_apache_calls.png]]
 
 Explications:
+
+1. A client performs an http request on a location which mod_dup and mod_migrate are activated
+1. Apache receives the request, do some work and call all the translate_name hooks
