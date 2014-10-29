@@ -1,6 +1,6 @@
-=Migrate/Dup/Apache call sequence =
+#Migrate/Dup/Apache call sequence
 
-==Request not migrated ==
+##Request not migrated
 This sequence diagram shows how the different Apache filters are called when a request is not migrated.
 
 This is what happens when a request is:
