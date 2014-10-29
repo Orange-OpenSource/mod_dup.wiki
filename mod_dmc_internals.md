@@ -18,4 +18,4 @@ Explications:
 * [3][4] translateHook reads the request body using the inputfilter stack. No filter has been inserted yet, so we access the default inputfilter which allows us to read the brigades filled by the client
 * [6] We analyse the request header and body with all the declared MigrateEnv directives
 * [8] The request is not migrated. The handler is now called by Apache Orchestrer
-* [9] A call to **ap_get_client_block**
+* [9] calls to **ap_get_client_block** triggers the execution of the input filters. Therefore if the handler calls these read functions before the write funtions (or never calls them), **the output filters can be called before the input filters**
