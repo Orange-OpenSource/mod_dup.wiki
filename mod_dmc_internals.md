@@ -34,4 +34,10 @@ Explications:
 * [2] Apache receives the request, do some work and call all the translate_name hooks
 * [3][4] translateHook reads the request body using the inputfilter stack. No filter has been inserted yet, so we access the default inputfilter which allows us to read the brigades filled by the client
 * [6] We analyse the request header and body with all the declared MigrateEnv directives
-* [8] The request is not migrated. The handler is now called by Apache Orchestrer
+* [9] mod_rewrite criteria are met, the request is migrated
+* [10] delegates the request to mod_proxy
+* [11] transfers the request to the target web server
+* [12] The target web server reads the body through mod_proxy
+* [13] intputFilterBody2Brigade has been inserted by mod_migrate and serves the request body
+* [14,15] The request is forwarded to the client
+* [16] In this scenario, the handler never sees the request 
