@@ -1,6 +1,6 @@
-= Migrate/Dup/Apache call sequence =
+=Migrate/Dup/Apache call sequence =
 
-== Request not migrated ==
+==Request not migrated ==
 This sequence diagram shows how the different Apache filters are called when a request is not migrated.
 
 This is what happens when a request is:
@@ -18,4 +18,4 @@ Explications:
 * [3][4] translateHook reads the request body using the inputfilter stack. No filter has been inserted yet, so we access the default inputfilter which allows us to read the brigades filled by the client
 * [6] We analyse the request header and body with all the declared MigrateEnv directives
 * [8] The request is not migrated. The handler is now called by Apache Orchestrer
-* [9] A call to '''ap_get_client_block'''
+* [9] A call to **ap_get_client_block**
