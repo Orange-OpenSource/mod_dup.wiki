@@ -13,5 +13,9 @@ Click here to view the image in large size : [[https://raw.githubusercontent.com
 
 Explications:
 
-1. A client performs an http request on a location which mod_dup and mod_migrate are activated
-1. Apache receives the request, do some work and call all the translate_name hooks
+* [1] A client performs an http request on a location which mod_dup and mod_migrate are activated
+* [2] Apache receives the request, do some work and call all the translate_name hooks
+* [3][4] translateHook reads the request body using the inputfilter stack. No filter has been inserted yet, so we access the default inputfilter which allows us to read the brigades filled by the client
+* [6] We analyse the request header and body with all the declared MigrateEnv directives
+* [8] The request is not migrated. The handler is now called by Apache Orchestrer
+* [10]
