@@ -1,6 +1,12 @@
-Welcome to the mod_dup and mod_comapre wiki!
+Welcome to the mod_dup migrate and compare wiki!
 
-=mod_dup=
+= how does this work? ==
+
+To understand how the different modules work and integrate with each other, please visit the page:
+
+[[mod_dmc_internals]]
+
+= mod_dup =
 mod_dup allows to match HTTP Request URL,Query String, Headers and Body using regular expressions, and performs certain operations on these matched requests.
 
 The following operations are possible, per filter and location
