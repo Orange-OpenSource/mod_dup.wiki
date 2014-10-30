@@ -11,7 +11,7 @@ Copy the image location in your browser to see it in a comfortable size
 
 ![](https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_not_migrated_apache_calls.png)
 
-Explications:
+Explanations:
 
 * [1] A client performs an http request on a location which mod_dup and mod_migrate are activated
 * [2] Apache receives the request, do some work and call all the translate_name hooks
@@ -29,7 +29,7 @@ Copy the image location in your browser to see it in a comfortable size
 
 ![](https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_request_migrated_apache_calls.png)
 
-Explications:
+Explanations:
 * [1] A client performs an http request on a location which mod_dup and mod_migrate are activated
 * [2] Apache receives the request, do some work and call all the translate_name hooks
 * [3][4] translateHook reads the request body using the inputfilter stack. No filter has been inserted yet, so we access the default inputfilter which allows us to read the brigades filled by the client
