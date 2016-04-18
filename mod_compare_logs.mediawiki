@@ -191,6 +191,7 @@ The json can then be injected in an ElasticSearch cluster with the ELK stack
 
 TODO: Add logstash example configuration
 
+[[https://github.com/Orange-OpenSource/mod_dup/blob/master/docs/kibana-compare.png]]
 =Common Considerations=
 ==Body Size==
 In cases where your body is too big, your logging system (e.g: rsyslog) might not allow you to print a line of more than N thousands of characters, in these cases, mod_compare will truncate (json) or split the diff (multiline).
