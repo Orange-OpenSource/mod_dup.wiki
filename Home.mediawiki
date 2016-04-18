@@ -99,3 +99,9 @@ Use this mode to not perform the comparison and to write the two responses in a 
 
 == Configurations ==
 To configure the request comparison module see: [[mod_comp_exploit]]
+
+== Comparison output formats ==
+mod_compare supports two output diff formats
+* Human Readable Text: similar to diff
+* json for easy usage with Elastic Search + Kibana.
+For details, see here: [[mod_compare_logs]]
