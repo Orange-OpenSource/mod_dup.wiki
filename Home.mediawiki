@@ -1,9 +1,6 @@
-Welcome to the mod_dup migrate and compare wiki!
-
+Welcome to the mod_dup mod_migrate and mod_compare wiki!  
 = how does this work? =
-
 To understand how the different modules work and integrate with each other, please visit the page:
-
 [[mod_dmc_internals]]
 
 = mod_dup =
