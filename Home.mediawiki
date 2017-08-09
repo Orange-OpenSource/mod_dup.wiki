@@ -1,7 +1,7 @@
 Welcome to the mod_dup mod_migrate and mod_compare wiki!  
 = how does this work? =
 To understand how the different modules work and integrate with each other, please visit the page:
-[[mod_dmc_internals]]
+[[mod_dup_migrate_compare internals]]
 
 = mod_dup =
 mod_dup allows to match HTTP Request URL,Query String, Headers and Body using regular expressions, and performs certain operations on these matched requests.
@@ -29,7 +29,7 @@ You want to send clients matching a set of criteria to another server, but what 
 mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_dup will also match the BODY of the request (see mod_migrate).
 
 == Configurations ==
-To configure the request duplication module see: [[mod_dup_exploit]]
+To configure the request duplication module see: [[mod_dup configuration]]
 
 
 =mod_migrate=
@@ -54,7 +54,7 @@ Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabl
 
 
 == Configurations ==
-To configure the request migrate module see: [[mod_migrate_exploit]]
+To configure the request migrate module see: [[mod_migrate configuration]]
 
 
 =mod_compare=
@@ -95,10 +95,10 @@ If the responses do not match, mod_compare writes the differences in a file.
 Use this mode to not perform the comparison and to write the two responses in a file.
 
 == Configurations ==
-To configure the request comparison module see: [[mod_comp_exploit]]
+To configure the request comparison module see: [[mod_compare configuration]]
 
 == Comparison output formats ==
 mod_compare supports two output diff formats
 * Human Readable Text: similar to diff
 * json for easy usage with Elastic Search + Kibana.
-For details, see here: [[mod_compare_logs]]
+For details, see here: [[mod_compare logs]]
