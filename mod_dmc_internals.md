@@ -9,7 +9,7 @@ This is what happens when a request is:
 
 Copy the image location in your browser to see it in a comfortable size
 
-![](https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_not_migrated_apache_calls.png)
+[![][https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_not_migrated_apache_calls.png]][https://raw.githubusercontent.com/Orange-OpenSource/mod_dup/master/docs/design/png/dup_migrate_not_migrated_apache_calls.png]
 
 Explanations:
 
