@@ -9,7 +9,8 @@ mod_dup allows to match HTTP Request URL,Query String, Headers and Body using re
 The following operations are possible, per filter and location
 
 == Duplicate Requests ==
-Use this mode to transparently perform the request on two different servers for different possible purposes:
+Use this mode to transparently perform the request on two or more different servers for different possible purposes:
+* Making sure preproduction and staging platforms receive real production traffic.
 * Mirroring
 * Database migration (with mod_migrate) or upgrade with no downtime
 ** Setup a new database with a new WebService that calls it
@@ -17,6 +18,7 @@ Use this mode to transparently perform the request on two different servers for 
 ** Perform a backup up the old DB and a restore on the new DB, restoring only what is not newer on the new DB than the backup
 ** Voila, you have a fully consistent new DB 
 == Duplicate Requests and Responses ==
+To be used with DupDuplicationType REQUEST_WITH_ANSWER and mod_compare on the receiving end<br>
 Use this mode to pre-validate an N+1 code version
 * Setup your new WebService code on a new server
 * Install mod_compare on the new Server
@@ -31,34 +33,9 @@ mod_rewrite with [P] would do that but only matching your URL or Query String, h
 == Configurations ==
 To configure the request duplication module see: [[mod_dup configuration]]
 
-
-=mod_migrate=
-mod_migrate allows to match HTTP Request URL,Query String, Header and Body using regular expressions, and performs the migration of the request if the matching condition is satisfied.
-
-The following operations are possible, per each location:
-
-== Migrate Requests ==
-Use this mode to transparently transfer the request from one server to another for different possible purposes:
-* Request migration with no downtime
-* Call a new WebService
-* The response of the new Webservice will be returned to the client
-To do that, install mod_migrate on the old WebService to migrate requests from the old WebService to the new one.
-
-== Proxy Requests ==
-Consider you want to send client requests which match a set of criteria to another server, but what you want to match is present in the BODY of the request.
-
-mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY (both the HTTP header and the data section) of the request.
-
-Beware: If you do not set the [P] option for mod_rewrite, it WILL NOT transfer the HTTP Data (but it should transfer the HTTP Header) of the request.
-Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabled for this to work.
-
-
-== Configurations ==
-To configure the request migrate module see: [[mod_migrate configuration]]
-
-
 =mod_compare=
-mod_compare allows to compare the response header and body of HTTP Requests between two web services.
+mod_compare allows to compare the response header and body of HTTP Requests between two web services.<br>
+it is made to be used with mod_dup in 
 
 WARNING: the web services must not be CGI based scripts
 
@@ -102,3 +79,29 @@ mod_compare supports two output diff formats
 * Human Readable Text: similar to diff
 * json for easy usage with Elastic Search + Kibana.
 For details, see here: [[mod_compare logs]]
+
+
+=mod_migrate=
+mod_migrate is basically mod_rewrite with capability of matching on the request body<br>
+mod_migrate allows to match HTTP Request URL,Query String, Header and Body using regular expressions, and performs the "migration" of the request if the matching condition is satisfied.
+
+The following operations are possible, per each location:
+
+== Migrate Requests ==
+Use this mode to transparently transfer the request from one server to another for different possible purposes:
+* Request migration with no downtime
+* Call a new WebService
+* The response of the new Webservice will be returned to the client
+To do that, install mod_migrate on the old WebService to migrate requests from the old WebService to the new one.
+
+== Proxy Requests ==
+Consider you want to send client requests which match a set of criteria to another server, but what you want to match is present in the BODY of the request.
+
+mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY (both the HTTP header and the data section) of the request.
+
+Beware: If you do not set the [P] option for mod_rewrite, it WILL NOT transfer the HTTP Data (but it should transfer the HTTP Header) of the request.
+Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabled for this to work.
+
+== Configurations ==
+To configure the request migrate module see: [[mod_migrate configuration]]
+
