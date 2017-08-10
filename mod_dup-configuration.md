@@ -13,112 +13,134 @@ mod_dup works by building a list of commands per apache Location and DupDestinat
 there must be at least one DupFilter or DupRawFilter per DupDestination for requests to be duplicated
 
 # Location dependent directives  
+The following directives are only accessible under an Apache location.
+---
 
-The following directives are only accessible under an Apache location.  
+**Appliers**: must be used before Filters to select on what Filters will apply
 
+---
 `DupDestination <host>[:<port>] [dup_percentage]`  
 * The Host and Port to send the requests that match the following filters criteria
 * Port defaults to 80 if unspecified.
 * By default, 100% of matched requests are duplicated but you may also specify a percentage, for instance if your    staging servers are less powerful than production.
 * **This directive is mandatory, it must be present at least once per Location**
-
+* Every time this directive is defined, it changes the destination of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
+---
 `DupApplicationScope <PATH|QUERY_STRING|URL|HEADERS|URL_AND_HEADERS|BODY|ALL>`
-* `ALL`     // Apply directives on both Header and Body request parts
-* `HEADER`  // Apply directives on Header only
-* `BODY`    // Apply directives on Body only
-        
-* `DupDuplicationType VALUE`
-  Sets the duplication type of all the filters following this declaration
-  Possible values are:
-  * `NONE`                        // Do not duplicate, is the default or used in enrichment mode
-  * `HEADER_ONLY`                 // Duplication only the HTTP HEADER of matching requests
-  * `COMPLETE_REQUEST`            // Duplication HTTP HEADER AND BODY of matching requests
-  * `REQUEST_WITH_ANSWER`         // Duplication HTTP REQUEST AND ANSWER of matching requests
+* `PATH` - apply the following filters on the path part of the URL
+* `QUERY_STRING` - apply the following filters on the query string part of the URL (characters after the question mark: ?)
+* `URL` - apply the following filters on the whole URL (also called HTTP first line)
+* `HEADERS` - apply the following filters on the HTTP headers
+* `URL_AND_HEADERS` - apply the following filters on the whole URL and the HTTP headers
+* `BODY` - apply the following filters on the request body only
+* `ALL` - apply the following filters on the whole request: path, query string, headers, and body.
+* Every time this directive is defined, it changes the scope on which are applied the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
+---
+`DupDuplicationType <NONE|HEADER_ONLY|COMPLETE_REQUEST|REQUEST_WITH_ANSWER>`
+* Sets the duplication type of all the filters following this declaration. Possible values are:
+* `NONE` - Do not duplicate, is the default which can be used to
+* `HEADER_ONLY` - Duplication only the HTTP HEADER of matching requests
+* `COMPLETE_REQUEST` - Duplication HTTP HEADER AND BODY of matching requests
+* `REQUEST_WITH_ANSWER` - Duplication HTTP REQUEST AND ANSWER of matching requests
+* Every time this directive is defined, it changes the duplication type of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
+---
 
-## Filtering
+**Filters**: Incoming requests must be "filtered" to be matched and duplicated.  
+If multiple filters are specified, at least one of them needs to match for a request to be duplicated.  
+You may add as many filters and prevent-filters as you like.
 
-Incoming requests can be filtered. If filters are specified at least one of them needs to match for a request to be duplicated.
+---
+`DupFilter <param> <regexp>`
+* Matches content of GET or POST params using a regular expression which needs to match.
+* for DupApplicationScope QUERY_STRING and BODY, it matches arguments with the format `param=regexp`
+* for DupApplicationScope HEADERS, it matches arguments with the format `param: regexp`
+* the param is searched for case insensitively
+* The scope on which the filter applies depends on the last DupApplicationScope directive call
+* The destination to which the request is duplicated depends on the last DupDestination directive call
 
-* `DupFilter <param> <regexp>`
+>Example:
+>```bash
+>    DupDestination www.otherserver.com
+>    DupApplicationScope HEADERS
+>    DupFilter "INFOS" "(A|B|C)"
+>```
+>matches `?param1=x&infos=A&other=none` and will not apply the filter on the body part of the request
+---
+`DupRawFilter <regexp>`
+* Filters the content of the whole application scope previously specified
+* Useful for matching text other than key=value query string arguments or key: value HTTP headers
+* The scope on which the filter applies depends on the last DupApplicationScope directive call
+* The destination to which the request is duplicated depends on the last DupDestination directive call
 
-  Filters the content of GET or POST params using a reg exp which needs to match.
-  The filter application (Header or Body) depends on the last DupApplicationScope directive call
+>Example 1:
+>```bash
+>  DupRawFilter ".*"`
+>```
+>This matches anything, whatever the application scope
 
-  Example:
-```bash
-    DupApplicationScope "HEADER"
-    DupFilter "INFOS" "(A|B|C)"
-```
+>Example 2:
+>```bash
+>  DupApplicationScope BODY
+>  DupRawFilter "."`
+>```
+>This matches anything that has at least one character in the body
+---
 
-matches ?param1=x&infos=A&other=none
+**Prevent Filters:** the following directives define filters that, when matched, will stop the parsing of the request and prevent any duplication.  
+They are applied before any Filter or RawFilter.  
+If multiple PreventFilters are specified, one of them matching is enough to prevent duplication of the request.  
+You may add as many filters and prevent-filters as you like.  
 
-Will not apply the filter on the body part of the request
+---
+`DupPreventFilter <param> <regexp>`
+* Filters the content of GET or POST params using a reg exp which needs to match.
+* for DupApplicationScope QUERY_STRING and BODY, it matches arguments with the format `param=regexp`
+* for DupApplicationScope HEADERS, it matches arguments with the format `param: regexp`
+*  When the filter matches, no duplication is performed
+>  Example:
+>```bash
+>    DupApplicationScope "HEADER"
+>    DupPreventFilter "INFOS" "(A|B|C)"
+>```
+>matches `?param1=x&infos=A&other=none` and will not apply the filter on the body part of the request
+---
+`DupPreventRawFilter <regexp>`
+*  Filters the content of the whole application scope using a regular expression which needs to match.
+*  Useful for matching queries which don''t use HTTP query string args or HTTP headers
+*  when the filter matches, no duplication is performed
+>  Example:
+>```bash
+>  DupPreventRawFilter "Some secret sentence"`
+>```
 
-* `DupRawFilter <HEADER|BODY|ALL> <regexp>`
+---
 
-  Filters the content of the whole HEADER, BODY or ALL using a reg exp which needs to match.
-  Useful for matching more complex queries which don''t use HTTP params
+**Substitutions:** Once mod_dup decides to duplicate a request it will apply all substitutions in their defined order.
 
-  Example:
-```bash
-  DupRawFilter "Some secret sentence"`
-```
-Keep in mind that RawFilters cost more than regular Filters as the regex are applied on a whole segment instead of a parsed segment
+---
+`DupSubstitute <argument> <regexp> <replacementvalue>`
+* Applies the regexp regular expression on specified argument. 
+* All matches found will be replaced by replacementvalue, not just the first match.
+* argument is matched case insensitively
 
-## PreventFiltering
+>Example 1:
+>```bash
+>  DupSubstitute "param3" "(.+)" "new_value"`
+>```
+>Replaces the value of the attribute param3 with "new_value"
+>Example 1:
+>```bash
+>  DupSubstitute "param4" "bar" "foo"`
+>```
+>Duplicates the query /mypath?param4=tiki_bar,dive_bar into /mypath?param4=tiki_foo,dive_foo and sends that to DupDestination
+---
+ `DupRawSubstitute <regexp> <replace>`
+* Same as DupSubstitute but applies to the whole application scope previously defined
+>Example:
+>```bash
+>  DupRawSubstitute "(.*) wrong words (.*)" "\1 fixed stuff \2. FTFY"
+>```
 
-This directives define filters that, when matched, will stop the analyse of the request and prevent any duplication.
-They are applied before any Filter or RawFilter.
-
-* `DupPreventFilter <param> <regexp>`
-
-  Filters the content of GET or POST params using a reg exp which needs to match.
-  The filter application (Header or Body) depends on the last DupApplicationScope directive call
-  When the filter matches, no duplication is performed
-  Example:
-```bash
-    DupApplicationScope "HEADER"
-    DupPreventFilter "INFOS" "(A|B|C)"
-```
-
-matches ?param1=x&infos=A&other=none
-
-Will not apply the filter on the body part of the request
-
-* `DupPreventRawFilter <HEADER|BODY|ALL> <regexp>`
-
-  Filters the content of the whole HEADER, BODY or ALL using a reg exp which needs to match.
-  Useful for matching more complex queries which don''t use HTTP params
-  when the filter matches, no duplication is performed
-  Example:
-```bash
-  DupPreventRawFilter "Some secret sentence"`
-```
-Keep in mind that PreventRawFilters cost more than regular PreventFilters as the regex are applied on a whole segment instead of a parsed segment
-
-## Substitutions
-
-Once mod_dup decides to duplicate a request it will apply all substitutions in their defined order.
-
-* `DupSubstitute Attribute RegExp ReplacementValue`
-
-  Applies RegExp on specified Attribute. Each match will be replaced by ReplacementValue
-
-Example:
-```bash
-  DupSubstitute "param3" "(.+)" "new_value"`
-```
-Replaces the value of the attribute param3 with "new_value"
-
-* `DupRawSubstitute RegExp Replace`
-
-  Same as DupSubstitute but applies to the whole HEADER, BODY or ALL depending on the application scope previously defined
- 
-  E.g.:
-
-```bash
-  DupRawSubstitute "(.*) wrong words (.*)" "\1 fixed stuff \2. FTFY"
-```
 Logging and monitoring
 ======================
 
