@@ -1,15 +1,12 @@
 Welcome to the mod_dup mod_migrate and mod_compare wiki!  
-= how does this work? =
-To understand how the different modules work and integrate with each other, please visit the page:
-[[mod_dup_migrate_compare internals]]
-
 = mod_dup =
-mod_dup allows to match HTTP Request URL,Query String, Headers and Body using regular expressions, and performs certain operations on these matched requests.
+mod_dup allows to duplicate HTTP requests to one or more destinations, requests are matched on URL,Query String, Headers and Body using regular expressions.<br>
+mod_dup may also transform the duplicated version of these matched requests.
 
-The following operations are possible, per filter and location
-
+Use mod_dup for the following use cases:
 == Duplicate Requests ==
-Use this mode to transparently perform the request on two or more different servers for different possible purposes:
+with DupDuplicationType HEADER_ONLY (for GET) or COMPLETE_REQUEST (all methods)<br>
+Use this mode to transparently perform the request on two or more different servers for different purposes:
 * Making sure preproduction and staging platforms receive real production traffic.
 * Mirroring
 * Database migration (with mod_migrate) or upgrade with no downtime
@@ -17,91 +14,55 @@ Use this mode to transparently perform the request on two or more different serv
 ** Install mod_dup on the old WebService to Duplicate requests from the old WebService to the new, so that inserts are performed on both DBs
 ** Perform a backup up the old DB and a restore on the new DB, restoring only what is not newer on the new DB than the backup
 ** Voila, you have a fully consistent new DB 
-== Duplicate Requests and Responses ==
+== Duplicate and Compare ==
 To be used with DupDuplicationType REQUEST_WITH_ANSWER and mod_compare on the receiving end<br>
-Use this mode to pre-validate an N+1 code version
-* Setup your new WebService code on a new server
+Use this mode to pre-validate an N+1 code version of your Rest or SOAP API.
+* Setup your new WebService or Rest API code on a new server
 * Install mod_compare on the new Server
 * Install mod_dup (and mod_migrate) on the old server
 * mod_compare will tell you which requests yielded a different result on N and N+1 servers
 
-== Proxy Requests ==
-You want to send clients matching a set of criteria to another server, but what you match is to be found in the BODY of the request.
-
-mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_dup will also match the BODY of the request (see mod_migrate).
-
-== Configurations ==
+== Configuration ==
 To configure the request duplication module see: [[mod_dup configuration]]
 
 =mod_compare=
-mod_compare allows to compare the response header and body of HTTP Requests between two web services.<br>
-it is made to be used with mod_dup in 
-
-WARNING: the web services must not be CGI based scripts
-
-mod_compare receives an http request which contains the response header and body of the a Web Service that will be compared to the response of the web service installed in the same server of mod_compare.
-
-In order to work fine, the input request must contain the following header:
-
-'''Duplication Type: Response'''
-
-and must respect the "dup format":
-
-'''URL''' --> the URL of orifinal request
-
-'''BODY''' --> XXXXXXXX{request_body}XXXXXXXX{response_header}XXXXXXXX{response_body}
-
-
-The first 8 characters indicate the size of the request body. Then the request body, 8 characters for the size of the response header, the response header, 8 characters for the size of the response body and the response body.
-
-Following an example of an HTTP request:
-
-'''URL''' 'http://localhost:8080/service_name?REQUEST=getPage' 
-
-'''BODY''' '00000011RequestBody00000062UNIQUE_ID: 1784603073\nContent-Type: text/xml; charset=UTF-8\n00000011PageContent'
+mod_compare allows to compare in realtime the response header and body of HTTP Requests played identically on two Rest or SOAP APIs.<br>
+it is made to be installed on server(s) B with mod_dup installed on server(s) A.
+mod_compare receives an http request which contains the response header and body of the a Web Service that will be compared to the response of the web service installed on the same apache alongside mod_compare. For more details on the request format: [[mod_compare serialized request format]]
 
 Two operating modes are possible:
-* Response Comparison
-* No Comparison
+== Realtime Response Comparison ==
+Use this mode to perform the response comparison of  two different servers.<br>
+If the responses do not match, mod_compare writes the differences in a file.<br>
+This is the default mode.
 
-== Response Comparison ==
-Use this mode to perform the response comparison of  two different servers.
-If the responses do not match, mod_compare writes the differences in a file.
-
-== No Comparison  ==
-Use this mode to not perform the comparison and to write the two responses in a file.
-
-== Configurations ==
-To configure the request comparison module see: [[mod_compare configuration]]
+== No Comparison: write to file  ==
+Use this mode to not perform the comparison but to write the two responses to a file, for later offline comparison.
 
 == Comparison output formats ==
 mod_compare supports two output diff formats
 * Human Readable Text: similar to diff
-* json for easy usage with Elastic Search + Kibana.
+* json for easy usage with Elastic Search + LogStash + Kibana.
 For details, see here: [[mod_compare logs]]
+
+== Configuration ==
+To configure the request comparison module see: [[mod_compare configuration]]
 
 
 =mod_migrate=
-mod_migrate is basically mod_rewrite with capability of matching on the request body<br>
-mod_migrate allows to match HTTP Request URL,Query String, Header and Body using regular expressions, and performs the "migration" of the request if the matching condition is satisfied.
+mod_migrate is basically mod_rewrite with the capability of matching on the request body<br>
+mod_migrate allows to match HTTP Request URL,Query String, Header and Body using regular expressions, and performs the "migration" of the request if the matching condition is satisfied.<br>
+If the content you want to match is in the body, you can use migrate to dynamically set an environment variable, in conjunction with mod_rewrite which will rewrite or proxy based on the presence of that variable.<br>
 
-The following operations are possible, per each location:
+Use it in the following scenarii:
+* For clients to transparently call a new WebService that conforms to the old one without having to change the DNS or the destination IPs, hence no downtime and limited maintenance on your client's side.
+** The response of the new Webservice will be returned to the client, even though it passed through the old server.
+**To do that, install mod_migrate on the old WebService to migrate requests from the old WebService to the new one.
+* For any case where you wanted to use mod_rewrite but realized it can't match anything in the body of the request.
 
-== Migrate Requests ==
-Use this mode to transparently transfer the request from one server to another for different possible purposes:
-* Request migration with no downtime
-* Call a new WebService
-* The response of the new Webservice will be returned to the client
-To do that, install mod_migrate on the old WebService to migrate requests from the old WebService to the new one.
-
-== Proxy Requests ==
-Consider you want to send client requests which match a set of criteria to another server, but what you want to match is present in the BODY of the request.
-
-mod_rewrite with [P] would do that but only matching your URL or Query String, here mod_migrate will also match the BODY (both the HTTP header and the data section) of the request.
-
-Beware: If you do not set the [P] option for mod_rewrite, it WILL NOT transfer the HTTP Data (but it should transfer the HTTP Header) of the request.
-Of course, you will need to have mod_rewrite, mod_proxy and mod_proxy_http enabled for this to work.
-
-== Configurations ==
+== Configuration ==
 To configure the request migrate module see: [[mod_migrate configuration]]
 
+= how does this work? =
+To understand how the different apache modules and filters interact with each other, please visit the page:
+[[mod_dup_migrate_compare internals]]
