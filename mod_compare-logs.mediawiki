@@ -6,9 +6,11 @@ Two output destinations are supported for the "comparison/diff report"
 * CompareLog SYSLOG facility
 
 = Output format=
-Two formats are supported:
-* DiffLogType MultiLine - Human Readable diff type log
-* DiffLogType SimpleJson (default) - Json for ELK (Elastic Search - Logstash - Kibana)
+4 formats are supported:
+* CompareLogType MultiLine - Human Readable diff type log
+* CompareLogType Utf8Json(default) - Json for ELK (Elastic Search - Logstash - Kibana) - contains no invalid utf8 characters
+* CompareLogType SimpleJson - Json for ELK (Elastic Search - Logstash - Kibana) - no check for content
+* CompareLogType archive - For storing both requests and responses for later processing.
 =MultiLine Format=
 ==Examples==
 <pre>
@@ -95,8 +97,7 @@ END DIFFERENCE n°:1292598226
 * Con: When centralizing the logs with syslog through relay servers, since it is multi-line, lines from different requests may be interleaved
 * Con: The format is not simple to analyze programmatically
 
-
-=SimpleJson format=
+=Utf8Json and SimpleJson formats=
 ==Examples==
 <pre>
 {
@@ -192,6 +193,9 @@ The json can then be injected in an ElasticSearch cluster with the ELK stack
 TODO: Add logstash example configuration
 
 [[https://github.com/Orange-OpenSource/mod_dup/blob/master/docs/kibana-compare.png]]
+=Archive format=
+The responses are printed in boost::serialization text archive format: [http://www.boost.org/doc/libs/1_64_0/libs/serialization/doc/index.html]
+
 =Common Considerations=
 ==Body Size==
 In cases where your body is too big, your logging system (e.g: rsyslog) might not allow you to print a line of more than N thousands of characters, in these cases, mod_compare will truncate (json) or split the diff (multiline).
