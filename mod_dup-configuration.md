@@ -22,7 +22,7 @@ The following directives are only accessible under an Apache location.
 `DupDestination <host>[:<port>] [dup_percentage]`  
 * The Host and Port to send the requests that match the following filters criteria
 * Port defaults to 80 if unspecified.
-* By default, 100% of matched requests are duplicated but you may also specify a percentage, for instance if your    staging servers are less powerful than production.
+* By default, 100% of matched requests are duplicated but you may also specify a percentage (ranged from 0 to 1000), for instance if your staging servers are less powerful than production, or if you want to amplify requests to test performance.
 * **This directive is mandatory, it must be present at least once per Location**
 * Every time this directive is defined, it changes the destination of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
 ---
