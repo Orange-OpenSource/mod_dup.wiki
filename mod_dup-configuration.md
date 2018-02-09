@@ -210,47 +210,50 @@ DupTimeout 600
 
 # Troubleshooting
 * First if you have problems starting Apache, then your configuration is probably incorrect, if you read precisely the errors, it will hint you at what went wrong.
-* Now Once you get Apache to start, It is often hard to know if a request is duplicated or not.<br> For this, you can add the X_DUP_LOG: true header in your request to get info about what happened or did not happen
+* Now Once you get Apache to start, It is often hard to know if a request is duplicated or not.<br> For this, you can add the "X_DUP_LOG: true header" in your request to get info about what happened or did not happen
 
 An apache path with no DupFilter or DupRawFilter defined will not answer anything interesting:
 ```bash
 curl -H'X_DUP_LOG: true' -i localhost:8042/dup_test/comp_test1
 HTTP/1.1 200 OK
-Date: Thu, 10 Aug 2017 14:57:47 GMT
+Date: Wed, 07 Feb 2018 12:25:13 GMT
 Server: Apache/2.2.22 (Ubuntu)
-UNIQUE_ID: 703345351
 Last-Modified: Mon, 10 Jul 2017 16:07:52 GMT
-ETag: "40134-4-553f8c8f44600"
+ETag: "40088-4-553f8c8f44600"
 Accept-Ranges: bytes
 Content-Length: 4
+
+BODY
 ```
 
 A path with Dup properly configured but no filter matched: you get an X_DUP_LOG answer that it was not duplicated:
 ```bash
-curl -H'X_DUP_LOG: true' -i localhost:8042/dup_test/dup
 HTTP/1.1 200 OK
-Date: Thu, 10 Aug 2017 14:51:19 GMT
+Date: Wed, 07 Feb 2018 12:25:34 GMT
 Server: Apache/2.2.22 (Ubuntu)
-UNIQUE_ID: 959081885
+UNIQUE_ID: 1157860589
 Last-Modified: Mon, 10 Jul 2017 16:07:52 GMT
-ETag: "40164-3-553f8c8f44600"
+ETag: "4008b-3-553f8c8f44600"
 Accept-Ranges: bytes
 Content-Length: 3
 X_DUP_LOG: The request is not duplicated, having found 3 DupDestination(s) and attempted to match 10 DupFilter or DupRawFilter
-X-COMPARE-STATUS: NOT REACHED
+X-COMPARE-STATUS: No Duplication, No Comparison
+
+DUP
 ```
 
 A request that matches 2 destinations, is duplicated twice:
 ```bash
-curl -H'X_DUP_LOG: true' -i 'localhost:8042/dup_test/dup?love=hate&second=location'
 HTTP/1.1 200 OK
-Date: Thu, 10 Aug 2017 15:02:09 GMT
+Date: Wed, 07 Feb 2018 13:39:09 GMT
 Server: Apache/2.2.22 (Ubuntu)
-UNIQUE_ID: 701341300
+UNIQUE_ID: 697824997
 Last-Modified: Mon, 10 Jul 2017 16:07:52 GMT
-ETag: "40164-3-553f8c8f44600"
+ETag: "4008b-3-553f8c8f44600"
 Accept-Ranges: bytes
 Content-Length: 3
 X_DUP_LOG: The request is duplicated, URL_AND_HEADERS filter: "location" matched: "location" Destination: localhost:16555 AND URL_AND_HEADERS filter: "hate" matched: "hate" Destination: localhost:8043
-X-COMPARE-STATUS: NOT REACHED
+X-COMPARE-STATUS: NOT REACHED - curl status Couldn't connect to server
+
+DUP
 ```
