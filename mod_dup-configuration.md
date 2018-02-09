@@ -141,9 +141,18 @@ You may add as many filters and prevent-filters as you like.
 >  DupRawSubstitute "(.*) wrong words (.*)" "\1 fixed stuff \2. FTFY"
 >```
 
-Logging and monitoring
-======================
-
+# Logging and monitoring
+ `DupErrorLogBodyMatch "<regex>"`
+* In case of a duplication error, prints out in log only the part of the body that matches this regex
+* Default is to log the whole body of the request
+>Example:
+>```bash
+>  DupErrorLogBodyMatch "credentials.+?\}"
+>```
+Generates logs such as this one (in syslog facility local2 with level error) :
+>```bash
+>  local2.err: 2018-02-07T15:56:43.167265+01:00 ecourreges-virtual-machine - apache2: [DUP] Sending request failed with curl error code: 7, request uri: localhost:16555/dup_test/dup?love=hate&second=location, matched body: credentials":{                "phone":"12345",                "id":777}
+>```
 
 # Configuration independant from the location
 These all have default values and don't need to be redefined for mod_dup to work.
