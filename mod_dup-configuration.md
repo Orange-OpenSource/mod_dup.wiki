@@ -170,7 +170,7 @@ These all have default values and don't need to be redefined for mod_dup to work
 
 * `DupTimeout <ms>`  
   Default 0 : no timeout  
-  The timeout for outgoing requests in milliseconds. Sets the curl option [CURLOPT_TIMEOUT_MS](https://curl.haxx.se/libcurl/c/CURLOPT_TIMEOUT_MS.html) accordingly.
+  The timeout for outgoing duplication requests in milliseconds. Sets the curl option [CURLOPT_TIMEOUT_MS](https://curl.haxx.se/libcurl/c/CURLOPT_TIMEOUT_MS.html) accordingly. Please set this to a value higher than your destination APIs timeout, or you will receive curl error 28 (timeout) and no proper HTTP code explanation in mod_dup's logs.
 
 * `DupName <name>`  
   Default ModDup  
