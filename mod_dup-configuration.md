@@ -4,6 +4,7 @@ Example of a minimal configuration in /etc/apache2/mods-enabled/dup.conf:
 >     <Location /my_duplicated_location>
 >         # Duplicate 15% of all matched requests to www.stagingserver.com
 >         DupDestination www.stagingserver.com 15
+>         DupDuplicationType COMPLETE_REQUEST
 >         # Match all the requests that contain anything
 >         DupRawFilter ".*"
 >     </Location>
@@ -38,10 +39,10 @@ The following directives are only accessible under an Apache location.
 ---
 `DupDuplicationType <NONE|HEADER_ONLY|COMPLETE_REQUEST|REQUEST_WITH_ANSWER>`
 * Sets the duplication type of all the filters following this declaration. Possible values are:
-* `NONE` - Do not duplicate, is the default which can be used to
-* `HEADER_ONLY` - Duplication only the HTTP HEADER of matching requests
-* `COMPLETE_REQUEST` - Duplication HTTP HEADER AND BODY of matching requests
-* `REQUEST_WITH_ANSWER` - Duplication HTTP REQUEST AND ANSWER of matching requests
+* `NONE` - Do not duplicate, **the default**
+* `HEADER_ONLY` - Duplication only the HTTP HEADER of matching requests, use to skip body analysis (http GET only)
+* `COMPLETE_REQUEST` - Duplication HTTP HEADER AND BODY of matching requests, most common use case
+* `REQUEST_WITH_ANSWER` - Duplication HTTP REQUEST AND ANSWER of matching requests, works only in conjunction with mod_compare on the receiving end. Changes the Content-Type to application/x-dup-serialized.
 * Every time this directive is defined, it changes the duplication type of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
 ---
 
@@ -169,7 +170,7 @@ These all have default values and don't need to be redefined for mod_dup to work
 
 * `DupTimeout <ms>`  
   Default 0 : no timeout  
-  The timeout for outgoing requests in milliseconds.  
+  The timeout for outgoing requests in milliseconds. Sets the curl option [CURLOPT_TIMEOUT_MS](https://curl.haxx.se/libcurl/c/CURLOPT_TIMEOUT_MS.html) accordingly.
 
 * `DupName <name>`  
   Default ModDup  
