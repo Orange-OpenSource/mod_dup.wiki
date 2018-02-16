@@ -8,6 +8,7 @@ Use mod_dup for the following use cases:
 with DupDuplicationType HEADER_ONLY (for GET) or COMPLETE_REQUEST (all methods)<br>
 Use this mode to transparently perform the request on two or more different servers for different purposes:
 * Making sure preproduction and staging platforms receive real production traffic.
+* Performance/Load/Capacity testing with real production requests and a duplication multiplier
 * Mirroring
 * Database migration (with mod_migrate) or upgrade with no downtime
 ** Setup a new database with a new WebService that calls it
