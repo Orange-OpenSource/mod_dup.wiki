@@ -42,7 +42,7 @@ The following directives are only accessible under an Apache location.
 * `NONE` - Do not duplicate, **the default**
 * `HEADER_ONLY` - Duplication only the HTTP HEADER of matching requests, use to skip body analysis (http GET only)
 * `COMPLETE_REQUEST` - Duplication HTTP HEADER AND BODY of matching requests, most common use case
-* `REQUEST_WITH_ANSWER` - Duplication HTTP REQUEST AND ANSWER of matching requests, works only in conjunction with mod_compare on the receiving end. Changes the Content-Type to application/x-dup-serialized.
+* `REQUEST_WITH_ANSWER` - Duplication HTTP REQUEST AND ANSWER of matching requests, works only in conjunction with [mod_compare on the receiving end](mod_compare-configuration). Changes the Content-Type to application/x-dup-serialized.
 * Every time this directive is defined, it changes the duplication type of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
 ---
 
