@@ -29,7 +29,7 @@ The following directives are only accessible under an Apache location.
 ---
 `DupApplicationScope <PATH|QUERY_STRING|URL|HEADERS|URL_AND_HEADERS|BODY|ALL>`
 * `PATH` - apply the following filters on the path part of the URL
-* `QUERY_STRING` - apply the following filters on the query string part of the URL (characters after the question mark: ?)
+* `QUERY_STRING` - **default** - apply the following filters on the query string part of the URL (characters after the question mark: ?)
 * `URL` - apply the following filters on the whole URL (also called HTTP first line)
 * `HEADERS` - apply the following filters on the HTTP headers
 * `URL_AND_HEADERS` - apply the following filters on the whole URL and the HTTP headers
