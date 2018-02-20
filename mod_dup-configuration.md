@@ -27,7 +27,8 @@ The following directives are only accessible under an Apache location.
 * **This directive is mandatory, it must be present at least once per Location**
 * Every time this directive is defined, it changes the destination of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
 ---
-`DupApplicationScope <PATH|QUERY_STRING|URL|HEADERS|URL_AND_HEADERS|BODY|ALL>`
+`DupApplicationScope <METHOD|PATH|QUERY_STRING|URL|HEADERS|URL_AND_HEADERS|BODY|ALL>`
+* `METHOD` - apply the following filters on the http method e.g. GET,POST,PATCH,...
 * `PATH` - apply the following filters on the path part of the URL
 * `QUERY_STRING` - **default** - apply the following filters on the query string part of the URL (characters after the question mark: ?)
 * `URL` - apply the following filters on the whole URL (also called HTTP first line)
@@ -155,7 +156,7 @@ Generates logs such as this one (in syslog facility local2 with level error) :
 >  local2.err: 2018-02-07T15:56:43.167265+01:00 ecourreges-virtual-machine - apache2: [DUP] Sending request failed with curl error code: 7, request uri: localhost:16555/dup_test/dup?love=hate&second=location, matched body: credentials":{                "phone":"12345",                "id":777}
 >```
 
-# Configuration independant from the location
+# VirtualHost or Server Directives
 These all have default values and don't need to be redefined for mod_dup to work.
 * `DupQueue <min> <max>`  
   Default 1 10  
