@@ -67,3 +67,8 @@ To configure the request migrate module see: [[mod_migrate configuration]]
 = how does this work? =
 To understand how the different apache modules and filters interact with each other, please visit the page:
 [[mod_dup_migrate_compare internals]]
+
+= How is it tested? =
+* Unit testing is done with cppunit
+* End-to-end testing is a bit all over the place and needs refactoring
+[[mod_dup testing explained]]
