@@ -73,10 +73,10 @@ You may add as many filters and prevent-filters as you like.
 >Example:
 >```bash
 >    DupDestination www.otherserver.com
->    DupApplicationScope HEADERS
+>    DupApplicationScope QUERY_STRING
 >    DupFilter "INFOS" "(A|B|C)"
 >```
->matches `?param1=x&infos=A&other=none` and will not apply the filter on the body part of the request
+>matches `curl localhost/mypath?param1=x&infos=A&other=none` and will not apply the filter on the body part of the request
 ---
 `DupRawFilter <regexp>`
 * Filters the content of the whole application scope previously specified
@@ -111,10 +111,11 @@ You may add as many filters and prevent-filters as you like.
 *  When the filter matches, no duplication is performed
 >  Example:
 >```bash
->    DupApplicationScope "HEADER"
->    DupPreventFilter "INFOS" "(A|B|C)"
+>    DupApplicationScope "HEADERS"
+>    DupPreventFilter "Content-Encoding" ".*gzip.*"
+>    DupFilter "Content-Type" "application/json"
 >```
->matches `?param1=x&infos=A&other=none` and will not apply the filter on the body part of the request
+>The DupPreventFilter matches `curl -H'Content-Encoding: gzip' 'localhost?param1=x&infos=A&other=none'` so it will not be duplicated, but `curl -H'Content-Type: application/json' 'localhost?param1=x&infos=A&other=none'` would be duplicated because it does not match the DupPreventFilter and it matches the DupFilter 
 ---
 `DupPreventRawFilter <regexp>`
 *  Filters the content of the whole application scope using a regular expression which needs to match.
