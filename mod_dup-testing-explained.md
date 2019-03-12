@@ -1,4 +1,5 @@
-# mod_dup functionnal end-to-end testing system
+# mod_dup functional end-to-end testing system
+End-to-end functional tests are located in testing/functional
 
 ![test_framework_schema](https://github.com/Orange-OpenSource/mod_dup/raw/master/testing/functionnal/test_framework_schema.png)
 
