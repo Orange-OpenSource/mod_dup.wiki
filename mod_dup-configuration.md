@@ -31,12 +31,25 @@ The following directives are only accessible under an Apache location.
 * `METHOD` - apply the following filters on the http method e.g. GET,POST,PATCH,...
 * `PATH` - apply the following filters on the path part of the URL
 * `QUERY_STRING` - **default** - apply the following filters on the query string part of the URL (characters after the question mark: ?)
-* `URL` - apply the following filters on the whole URL (also called HTTP first line)
+* `URL` - apply the following filters on the whole URL, i.e. PATH and QUERY_STRING
 * `HEADERS` - apply the following filters on the HTTP headers
-* `URL_AND_HEADERS` - apply the following filters on the whole URL and the HTTP headers
+* `URL_AND_HEADERS` - apply the following filters on the whole URL (PATH and QUERY_STRING) and the HTTP headers
 * `BODY` - apply the following filters on the request body only
-* `ALL` - apply the following filters on the whole request: path, query string, headers, and body.
+* `ALL` - apply the following filters on the whole request: method, path, query string, headers, and body.
 * Every time this directive is defined, it changes the scope on which are applied the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
+
+```
+                           URL
+              |-----------------------------------|
+        METHOD     PATH                QUERY_STRING
+          |-| |---------------------| |-----------|
+          PUT /mylocation/myfile.json?myarg=myvalue HTTP/1.1
+HEADERS { Host: www.example.com:8080
+        { Content-Length: 1234
+
+BODY    { Body content of length 1234...
+```
+
 ---
 `DupDuplicationType <NONE|HEADER_ONLY|COMPLETE_REQUEST|REQUEST_WITH_ANSWER>`
 * Sets the duplication type of all the filters following this declaration. Possible values are:
