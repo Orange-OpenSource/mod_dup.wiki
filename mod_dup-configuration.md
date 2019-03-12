@@ -1,5 +1,9 @@
 This page explains how to activate and configure mod_dup. 
 
+mod_dup works by building a list of commands per apache Location and DupDestination    
+
+there must be at least one DupFilter or DupRawFilter per DupDestination for requests to be duplicated
+
 Example of a minimal configuration in /etc/apache2/mods-enabled/dup.conf:
 >     <Location /my_duplicated_location>
 >         # Duplicate 15% of all matched requests to www.stagingserver.com
@@ -9,17 +13,10 @@ Example of a minimal configuration in /etc/apache2/mods-enabled/dup.conf:
 >         DupRawFilter ".*"
 >     </Location>
 
-# Internal model
-mod_dup works by building a list of commands per apache Location and DupDestination    
-there must be at least one DupFilter or DupRawFilter per DupDestination for requests to be duplicated
+# 1. Location dependent directives  
+**The following directives are only accessible under an Apache location.**
 
-# Location dependent directives  
-The following directives are only accessible under an Apache location.
----
-
-**Appliers**: must be used before Filters to select on what Filters will apply
-
----
+## 1.1. Appliers: must be used before Filters to select on what Filters will apply
 `DupDestination <host>[:<port>] [dup_percentage]`  
 * The Host and Port to send the requests that match the following filters criteria
 * Port defaults to 80 if unspecified.
@@ -60,7 +57,7 @@ BODY    { Body content of length 1234...
 * Every time this directive is defined, it changes the duplication type of the next DupFilter, DupRawFilter, DupPreventFilter, DupPreventRawFilter, DupSubstitute, DupRawSubstitute.
 ---
 
-**Filters**: Incoming requests must be "filtered" to be matched and duplicated.  
+## 1.2. Filters: Incoming requests must be "filtered" to be matched and duplicated.  
 If multiple filters are specified, at least one of them needs to match for a request to be duplicated.  
 You may add as many filters and prevent-filters as you like.
 
@@ -101,7 +98,7 @@ You may add as many filters and prevent-filters as you like.
 >This matches anything that has at least one character in the body
 ---
 
-**Prevent Filters:** the following directives define filters that, when matched, will stop the parsing of the request and prevent any duplication.  
+## 1.3. Prevent Filters: the following directives define filters that, when matched, will stop the parsing of the request and prevent any duplication.  
 They are applied before any Filter or RawFilter.  
 If multiple PreventFilters are specified, one of them matching is enough to prevent duplication of the request.  
 You may add as many filters and prevent-filters as you like.  
@@ -130,7 +127,7 @@ You may add as many filters and prevent-filters as you like.
 
 ---
 
-**Substitutions:** Once mod_dup decides to duplicate a request it will apply all substitutions in their defined order.
+## 1.4. Substitutions: Once mod_dup decides to duplicate a request it will apply all substitutions in their defined order.
 
 ---
 `DupSubstitute <argument> <regexp> <replacementvalue>`
@@ -156,7 +153,10 @@ You may add as many filters and prevent-filters as you like.
 >  DupRawSubstitute "(.*) wrong words (.*)" "\1 fixed stuff \2. FTFY"
 >```
 
-# Logging and monitoring
+# 2. VirtualHost or Server Directives
+These all have default values and don't need to be redefined for mod_dup to work.
+
+---
  `DupErrorLogBodyMatch "<regex>"`
 * In case of a duplication error, prints out in log only the part of the body that matches this regex
 * Default is to log the whole body of the request
@@ -169,32 +169,35 @@ Generates logs such as this one (in syslog facility local2 with level error) :
 >  local2.err: 2018-02-07T15:56:43.167265+01:00 ecourreges-virtual-machine - apache2: [DUP] Sending request failed with curl error code: 7, request uri: localhost:16555/dup_test/dup?love=hate&second=location, matched body: credentials":{                "phone":"12345",                "id":777}
 >```
 
-# VirtualHost or Server Directives
-These all have default values and don't need to be redefined for mod_dup to work.
-* `DupQueue <min> <max>`  
+---
+ `DupQueue <min> <max>`  
   Default 1 10  
   Sets the minimum and maximum size of the internal request queue of each thread.  
   Once the maximum size is reached, a new thread will be spawned.  
   If the size falls below the minimum a thread is destroyed.  
 
-* `DupThreads <min> <max>`  
+---
+ `DupThreads <min> <max>`  
   Default 1 10  
   Sets the minimum and maximum number of threads per Apache process.  
   If the maximum number of threads is reached, and all queues are full, new requests will get dropped.  
 
-* `DupTimeout <ms>`  
+---
+ `DupTimeout <ms>`  
   Default 0 : no timeout  
   The timeout for outgoing duplication requests in milliseconds. Sets the curl option [CURLOPT_TIMEOUT_MS](https://curl.haxx.se/libcurl/c/CURLOPT_TIMEOUT_MS.html) accordingly. Please set this to a value higher than your destination APIs timeout, or you will receive curl error 28 (timeout) and no proper HTTP code explanation in mod_dup's logs.
 
-* `DupName <name>`  
+---
+ `DupName <name>`  
   Default ModDup  
   The name of the program which gets displayed in the logs as a prefix.  
 
-* `DupUrlCodec apache`  
+---
+ `DupUrlCodec apache`  
   Default unset, default url codec  
   Sets the URL codec to use during the request duplication process: by default + are decoded as blank space, the apache url codec will not decode + as space.   
 
-# A complete example
+# 3. A complete example
 
 ```bash
 DupQueue 1 100
@@ -232,13 +235,15 @@ DupTimeout 600
 </Location>
 ```
 
-# Troubleshooting
+# 4. Troubleshooting
 * First if you have problems starting Apache, then your configuration is probably incorrect, if you read precisely the errors, it will hint you at what went wrong.
 * Now Once you get Apache to start, It is often hard to know if a request is duplicated or not.<br> For this, you can add the "X_DUP_LOG: true header" in your request to get info about what happened or did not happen
 
 An apache path with no DupFilter or DupRawFilter defined will not answer anything interesting:
 ```bash
 curl -H'X_DUP_LOG: true' -i localhost:8042/dup_test/comp_test1
+```
+```bash
 HTTP/1.1 200 OK
 Date: Wed, 07 Feb 2018 12:25:13 GMT
 Server: Apache/2.2.22 (Ubuntu)
@@ -265,6 +270,7 @@ X-COMPARE-STATUS: No Duplication, No Comparison
 
 DUP
 ```
+---
 
 A request that matches 2 destinations, is duplicated twice:
 ```bash
