@@ -13,6 +13,37 @@ Example of a minimal configuration in /etc/apache2/mods-enabled/dup.conf:
 >         DupRawFilter ".*"
 >     </Location>
 
+# Match ordering
+The order of match in the code is Prevent first, "key" first, "raw" second, and within each category in the natural order of an HTTP Request, which in detail will give you the following order
+1. DupPreventFilter 
+1.1. QUERY_STRING
+1.2. HEADERS
+1.3. BODY
+2. DupRawPreventFilter 
+2.1. METHOD
+2.2. PATH
+2.3. QUERY_STRING
+2.4. HEADERS
+2.5. BODY
+3. DupFilter
+3.1. QUERY_STRING
+3.2. HEADERS
+3.3. BODY
+4. DupRawFilter 
+4.1. METHOD
+4.2. PATH
+4.3. QUERY_STRING
+4.4. HEADERS
+4.5. BODY
+
+# Configuration Limitations
+
+Appliers apply options to the filters which actually store in memory the configuration
+The configurations are currently indexed per destination, and per destination, it is a list of RawFilters in the order that you declare them in Apache conf.
+
+This means that you **cannot** duplicate with same destination and same filter options with a different scope.
+And if you declare different filters on the same destination, it will be duplicated only once max, and you should order them in most precise to less precise filter.
+
 # 1. Location dependent directives  
 **The following directives are only accessible under an Apache location.**
 
