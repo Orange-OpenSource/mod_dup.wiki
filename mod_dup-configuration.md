@@ -132,14 +132,14 @@ You may add as many filters and prevent-filters as you like.
 
 >Example 1:
 >```bash
->  DupRawFilter ".*"`
+>  DupRawFilter ".*"
 >```
 >This matches anything, whatever the application scope
 
 >Example 2:
 >```bash
 >  DupApplicationScope BODY
->  DupRawFilter "."`
+>  DupRawFilter "."
 >```
 >This matches anything that has at least one character in the body
 ---
@@ -169,7 +169,7 @@ You may add as many filters and prevent-filters as you like.
 *  when the filter matches, no duplication is performed
 >  Example:
 >```bash
->  DupPreventRawFilter "Some secret sentence"`
+>  DupPreventRawFilter "Some secret sentence"
 >```
 
 ---
@@ -184,12 +184,12 @@ You may add as many filters and prevent-filters as you like.
 
 >Example 1:
 >```bash
->  DupSubstitute "param3" "(.+)" "new_value"`
+>  DupSubstitute "param3" "(.+)" "new_value"
 >```
 >Replaces the value of the attribute param3 with "new_value"
 >Example 1:
 >```bash
->  DupSubstitute "param4" "bar" "foo"`
+>  DupSubstitute "param4" "bar" "foo"
 >```
 >Duplicates the query /mypath?param4=tiki_bar,dive_bar into /mypath?param4=tiki_foo,dive_foo and sends that to DupDestination
 ---
